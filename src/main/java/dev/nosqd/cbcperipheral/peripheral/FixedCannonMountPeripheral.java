@@ -3,6 +3,7 @@ package dev.nosqd.cbcperipheral.peripheral;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.peripheral.IPeripheral;
+import dev.nosqd.cbcperipheral.compat.LiveBreechCompat;
 import net.minecraft.server.level.ServerLevel;
 import rbasamoyai.createbigcannons.cannon_control.contraption.AbstractMountedCannonContraption;
 import rbasamoyai.createbigcannons.cannon_control.contraption.PitchOrientedContraptionEntity;
@@ -101,15 +102,28 @@ public class FixedCannonMountPeripheral implements IPeripheral {
                             mount
                     );
         }
+        // LiveBreech can decline to assemble (e.g. a mismatched axis), so report the real state.
+        if (LiveBreechCompat.isLiveBreechMount(mount)) return rawRunning();
         return true;
     }
 
     @LuaFunction(mainThread = true)
     public final void fire() throws LuaException {
-        PitchOrientedContraptionEntity contraption = mount.getContraption();
-        if (contraption == null) throw new LuaException("Cannon is not assembled");
         if (!(mount.getLevel() instanceof ServerLevel serverLevel))
             throw new LuaException("Cannot fire from client side");
+
+        if (LiveBreechCompat.isSableCannon(mount)) {
+            try {
+                LiveBreechCompat.fire(mount, serverLevel);
+            } catch (Exception e) {
+                Throwable cause = e.getCause() != null ? e.getCause() : e;
+                throw new LuaException("Fire failed: " + cause.getMessage());
+            }
+            return;
+        }
+
+        PitchOrientedContraptionEntity contraption = mount.getContraption();
+        if (contraption == null) throw new LuaException("Cannon is not assembled");
         try {
             M_FIRE_SHOT.invoke(contraption.getContraption(), serverLevel, contraption);
         } catch (Exception e) {
