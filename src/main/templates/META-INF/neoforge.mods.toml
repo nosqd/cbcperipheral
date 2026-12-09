@@ -41,3 +41,10 @@ Adds CC Peripherals, code ported from VS: Addition, https://github.com/xiewuzhiy
     versionRange = "[${cbc_version},)"
     ordering = "NONE"
     side = "BOTH"
+
+[[dependencies.cbcperipheral]]
+    modId = "livebreech"
+    type = "optional"
+    versionRange = "[0.1.0,)"
+    ordering = "AFTER"
+    side = "BOTH"

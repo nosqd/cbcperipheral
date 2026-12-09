@@ -14,6 +14,14 @@
 - `isRunning()` - returns the cannon's assembly status.
 - `setYaw(yaw)` / `setPitch(pitch)` - sets the cannon angles; not available on `cbc_fixed_cannon_mount`.
 
+## LiveBreech compatibility
+[LiveBreech](https://github.com/bethetka/LiveBreech) turns assembled CBC cannons into Sable sub-levels instead of
+Create contraptions. When it is installed, the peripherals detect this automatically and route `fire()` through
+LiveBreech's own firing code, so big cannons, autocannons and (when CBC Neo Warfare is present) medium cannons can be
+controlled from Lua without any extra configuration. `fire()` always fires a single shot, including autocannons.
+
+No additional dependency is required: LiveBreech is optional and is accessed through a compatibility layer.
+
 ## Downloading
 Mod is available at Modrinth and GitHub releases.
 
